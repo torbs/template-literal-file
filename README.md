@@ -1,15 +1,26 @@
 # template-literal-file
 
-Have template literals in an own file and compile it to a function.
+Have template literals in their own file and compile them to a function.
 
-# Usage
+## Installation
 
-Load a template literal file using the `renderFile` function
+```
+npm install template-literal-file
+```
 
-`const templateFunction = renderFile('./path/to/file.html')`
+## Usage
 
-This returns a function which you can pass an Object. The object keys are passed aas variables to the tempalte literal.
-So if you pass an object with the key `myVar` you can use this as a variable inside the template literal file
+Load a template literal file using the `renderFile` function:
+
+```js
+import { renderFile } from 'template-literal-file';
+
+const template = renderFile('./test.html');
+
+const html = template({ myVar: 'test' });
+
+console.log(html); // <div>test</div>
+```
 
 ## Template literal file
 
@@ -17,14 +28,25 @@ So if you pass an object with the key `myVar` you can use this as a variable ins
 <div>${myVar}</div>
 ```
 
-## Javascript
+The object keys passed to the returned function become variables inside the template. Any JavaScript expression valid inside a template literal works:
 
 ```
-import { renderFile } from 'template-literal-file';
-
-const template = renderFile('./test.html');
-
-const html = template({myVar: 'test' });
-
-console.log(html); // <div>test</div>
+<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>
 ```
+
+## API
+
+### `renderFile(filePath)`
+
+Reads the file at `filePath` and returns a reusable template function. The file is read once and cached — subsequent calls with the same path return the cached function.
+
+- **Relative paths** (e.g. `./template.html`) resolve against the directory of the file that calls `renderFile`.
+- **Root-relative paths** (starting with `/`, e.g. `/templates/page.html`) resolve against `process.cwd()`.
+
+### `templateFn(vars?)`
+
+The function returned by `renderFile`. Accepts an optional plain object; each key becomes a variable name available inside the template.
+
+## Security
+
+Template files are executed via `new Function()`. Treat them as trusted code — do not render template files from untrusted sources.
