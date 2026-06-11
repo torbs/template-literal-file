@@ -1,10 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { renderFile } from '../index.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test('basic interpolation', () => {
   const render = renderFile('./fixtures/simple.txt');
