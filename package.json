@@ -8,7 +8,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "tap"
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -24,7 +24,5 @@
     "url": "https://github.com/torbs/template-literal-file/issues"
   },
   "homepage": "https://github.com/torbs/template-literal-file#readme",
-  "devDependencies": {
-    "tap": "^16.3.0"
-  }
+  "devDependencies": {}
 }

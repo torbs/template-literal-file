@@ -1,23 +1,21 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 export const fileNamePattern = /[^/]+$/;
 export const protocollPattern = /^\w+:\/\//;
 
-export function getCallerDirectory(file) {
+export function getCallerDirectory(boundaryFn = getCallerDirectory) {
 	const _prepareStackTrace = Error.prepareStackTrace;
 	Error.prepareStackTrace = (_, stack) => stack;
-	const stack = new Error().stack.slice(1);
+	const err = {};
+	Error.captureStackTrace(err, boundaryFn);
+	const stack = err.stack;
 	Error.prepareStackTrace = _prepareStackTrace;
 
-    const currentIndex = stack.findIndex(entry => {
-        return entry.getFunctionName() === 'renderFile';
-    });
+	const callsite = stack[0];
 
-    const callsite = stack[currentIndex + 1];
-
-    if (callsite) {
-        return callsite
-            .getFileName()
-            .replace(fileNamePattern, '')
-            .replace(protocollPattern, '');
-    }
-    throw new Error(`Could not find directory for ${file}`);
+	if (callsite) {
+		return path.dirname(fileURLToPath(callsite.getFileName()));
+	}
+	throw new Error('Could not find caller directory');
 }
